@@ -3,7 +3,7 @@
 `benchmark.py` drives the real QtRVSim command-line simulator using Python 3.10+
 and its standard library. No Python packages or RISC-V compiler are required.
 Obtain `qtrvsim_cli` from [QtRVSim](https://github.com/cvut/qtrvsim/releases)
-(validated with the portable Windows v0.9.9 release), then run:
+(validated with the portable Windows v0.9.9 release and the Ubuntu Noble v0.9.9 release), then run:
 
 ```powershell
 python benchmark.py --simulator "C:\path\to\qtrvsim_cli.exe"
@@ -165,3 +165,53 @@ Run the regression checks with:
 ```sh
 python -m unittest -v
 ```
+
+## Matplotlib graphs
+
+After collecting results, install Matplotlib and run the separate plotting script:
+
+```sh
+python -m pip install matplotlib
+python plot_results.py
+```
+
+For a custom experiment folder (the same path passed to the benchmark's `--output`):
+
+```sh
+python plot_results.py benchmark-results/small
+```
+
+The script reads `results.csv` and recalculates paired speedups using the existing
+`benchmark.comparisons()` function. It leaves the measurements unchanged and
+requires neither QtRVSim nor the assembly repository when plotting existing data.
+`--prepare-only` output has no measured CSV and cannot be plotted.
+
+It saves these figures as **PNG and PDF** in `RESULTS_DIR/graphs/`:
+
+| Figure | What it compares |
+|---|---|
+| `cycles` | All four implementations, one panel per cache, log cycle scale |
+| `traversal_speedup` | Column cycles / row cycles, separately for software and hardware addition |
+| `addition_speedup` | Software cycles / hardware cycles, separately for each traversal |
+| `cache_speedup` | 1 KiB cycles / 4 KiB cycles, one panel per implementation |
+| `upgrade_comparison` | Hardware/1-KiB and software/4-KiB upgrades against the same software/1-KiB baseline |
+| `data_cache_miss_rate` | Data-cache miss rates as percentages, one panel per cache |
+
+For speedup plots, values above the dotted **1x** line favor the candidate.
+In `upgrade_comparison`, the highest curve is the fastest upgrade relative to the
+common baseline, within that traversal and size. Cycle labels explicitly retain
+the runner's **estimated total cycles** definition (core plus serial cache stalls).
+
+Partial experiments are labeled on every figure. Missing pairs create gaps instead
+of invented points. Unverified rows, duplicate configurations, invalid cycle counts,
+and invalid miss-rate fractions are rejected. A complete six-size sweep has 96 rows.
+Run the script again after more measurements to refresh the figures.
+
+Optional output settings:
+
+```sh
+python plot_results.py benchmark-results/small --output report-figures --formats png pdf svg
+```
+
+PNG is convenient for slides, while PDF/SVG retain vector lines and text for reports.
+The plotting script uses Matplotlib's file-rendering backend and does not open windows.
