@@ -3,7 +3,7 @@
 `benchmark.py` drives the real QtRVSim command-line simulator using Python 3.10+
 and its standard library. No Python packages or RISC-V compiler are required.
 Obtain `qtrvsim_cli` from [QtRVSim](https://github.com/cvut/qtrvsim/releases)
-(validated with the portable Windows v0.9.9 release), then run:
+(validated with the portable Windows v0.9.9 release and the Ubuntu Noble v0.9.9 release), then run:
 
 ```powershell
 python benchmark.py --simulator "C:\path\to\qtrvsim_cli.exe"
